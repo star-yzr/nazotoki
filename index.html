@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>株式会社アカツキ環境リサーチ｜公式サイト（※謎解きゲーム）</title>
+<style>
+  :root {
+    --main-color: #1b365d;
+    --accent-color: #2b7a78;
+    --bg-color: #f8f9fa;
+    --text-color: #333;
+  }
+  body {
+    margin: 0;
+    font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    transition: background-color 0.8s, color 0.8s;
+  }
+  /* スクロールで深層に入ったときのダークモード演出 */
+  body.deep-mode {
+    background-color: #0d131a;
+    color: #e0e6ed;
+  }
+
+  /* 謎解きサイト明記バー */
+  .game-notice {
+    background: #ffcc00;
+    color: #111;
+    text-align: center;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: bold;
+  }
+
+  header {
+    background: var(--main-color);
+    color: #fff;
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  header h1 { margin: 0; font-size: 18px; }
+  .status-bar {
+    background: rgba(255,255,255,0.15);
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 13px;
+  }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 30px 20px; }
+  section {
+    background: #fff;
+    color: #333;
+    padding: 24px;
+    margin-bottom: 30px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  h2 {
+    border-left: 5px solid var(--main-color);
+    padding-left: 12px;
+    font-size: 20px;
+    margin-top: 0;
+  }
+
+  /* マップとピン（フリー素材やAI生成の地形画像に差し替え可能） */
+  .map-wrapper {
+    position: relative;
+    width: 100%;
+    height: 320px;
+    background: linear-gradient(135deg, #a8d5ba 0%, #6b9e78 50%, #4a7c8c 100%);
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid #ccc;
+  }
+  /* 地形ラベル（画像を入れるまでの仮表示） */
+  .terrain-label {
+    position: absolute;
+    color: rgba(255,255,255,0.8);
+    font-weight: bold;
+    pointer-events: none;
+  }
+  .map-pin {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    background: #d9534f;
+    color: #fff;
+    border: 2px solid #fff;
+    border-radius: 50% 50% 50% 0;
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+    font-weight: bold;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+  }
+  .map-pin:hover { background: #c9302c; transform: translate(-50%, -105%) scale(1.1); }
+  .pin-info {
+    margin-top: 12px;
+    padding: 12px;
+    background: #eef5f9;
+    border-left: 4px solid var(--accent-color);
+    min-height: 40px;
+  }
+
+  /* よくある質問（アコーディオン） */
+  details {
+    border-bottom: 1px solid #ddd;
+    padding: 12px 0;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: bold;
+    color: var(--main-color);
+  }
+  details p { margin: 10px 0 0 16px; line-height: 1.6; }
+
+  /* object埋め込みエリア */
+  .object-box {
+    border: 2px dashed #999;
+    padding: 10px;
+    background: #fafafa;
+  }
+  object {
+    width: 100%;
+    height: 220px;
+    border: 1px solid #ccc;
+    background: #fff;
+  }
+
+  /* スクロールで出現する深層エリア */
+  .deep-section {
+    margin-top: 120px;
+    padding: 30px;
+    border: 1px solid #3a506b;
+    background: #1c2541;
+    color: #fff;
+    border-radius: 8px;
+    opacity: 0.15;
+    transition: opacity 0.8s;
+  }
+  .deep-section.revealed { opacity: 1; }
+  input[type="text"] { padding: 8px; font-size: 16px; width: 200px; }
+  .btn-submit {
+    padding: 9px 18px;
+    background: var(--accent-color);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-size: 15px;
+  }
+</style>
+</head>
+<body>
+
+  <!-- 謎解きサイト明記 -->
+  <div class="game-notice">
+    【謎解きゲームサイト】このページはフィクションの謎解き作品です。実在の企業・施設とは一切関係ありません。
+  </div>
+
+  <header>
+    <h1>株式会社アカツキ環境リサーチ</h1>
+    <div class="status-bar" id="clue-status">手がかり: 0 / 3 発見</div>
+  </header>
+
+  <div class="container">
+
+    <!-- 1. 拠点マップ（山や川など何もない場所にピン） -->
+    <section>
+      <h2>観測拠点マップ</h2>
+      <p>当社は都市部ではなく、人跡未踏の自然環境下に無人の観測ポイントを設けています。各ピンをクリックして詳細を確認してください。</p>
+      
+      <!-- ここにAI生成やフリーの地図画像を背景として設定可能 -->
+      <div class="map-wrapper">
+        <span class="terrain-label" style="top: 20%; left: 15%;">▲ 霧ヶ峰連峰（標高1,840m）</span>
+        <span class="terrain-label" style="bottom: 20%; right: 15%;">〰 沢渡川 上流域（立ち入り制限区域）</span>
+
+        <!-- ピン1：山頂 -->
+        <button class="map-pin" style="top: 35%; left: 28%;" onclick="selectPin('mountain')" title="山頂ポイント">1</button>
+        <!-- ピン2：川の中州 -->
+        <button class="map-pin" style="top: 70%; left: 68%;" onclick="selectPin('river')" title="河川ポイント">2</button>
+      </div>
+
+      <div class="pin-info" id="pin-display">
+        地図上の赤いピン（1 または 2）をクリックすると観測データが表示されます。
+      </div>
+    </section>
+
+    <!-- 2. よくある質問 -->
+    <section>
+      <h2>よくある質問（FAQ）</h2>
+      <details>
+        <summary>Q. 事業内容を教えてください。</summary>
+        <p>山岳地帯および河川源流域における気象・水質データの自動収集を行っています。</p>
+      </details>
+      <details ontoggle="checkFaqHint(this)">
+        <summary>Q. 観測所への一般見学は可能ですか？</summary>
+        <p id="faq-secret-text">
+          原則として無人施設のため見学は受け付けておりません。<br>
+          <small style="color:#888;">（※まずは上のマップで2つの観測拠点をすべて調査してください）</small>
+        </p>
+      </details>
+      <details>
+        <summary>Q. 過去の観測レポートはどこで見られますか？</summary>
+        <p>下の「公開資料ビューア」に外部アーカイブ（report.html）が埋め込まれています。切り替えボタンで資料番号を指定できます。</p>
+      </details>
+    </section>
+
+    <!-- 3. objectを使った資料探索 -->
+    <section>
+      <h2>公開資料ビューア（アーカイブ）</h2>
+      <p>調査報告書をページ内に直接表示しています。資料番号を切り替えてヒントを探してください。</p>
+      <div style="margin-bottom: 10px;">
+        <button onclick="changeObject('report.html')">資料A：通常業務報告</button>
+        <button onclick="changeObject('report.html#secret')">資料B：非公開メモ（※要解読）</button>
+      </div>
+      <div class="object-box">
+        <!-- objectタグで別HTMLを表示 -->
+        <object id="doc-viewer" data="report.html" type="text/html">
+          資料を読み込めませんでした。report.html を同じフォルダに配置してください。
+        </object>
+      </div>
+    </section>
+
+    <!-- 4. スクロールで出現する深層エリア -->
+    <div class="deep-section" id="deep-area">
+      <h2>【深層アーカイブ】最終認証ゲート</h2>
+      <p>ここまでスクロールした調査員へ。3つの手がかりから導き出される<strong>「4桁の解除コード」</strong>を入力してください。</p>
+      <input type="text" id="final-code" placeholder="例: 1234">
+      <button class="btn-submit" onclick="checkFinalAnswer()">認証実行</button>
+      <p id="final-result"></p>
+    </div>
+
+  </div>
+
+<script>
+  // 進行状況（localStorageに保存）
+  let progress = JSON.parse(localStorage.getItem('akatsukiMystery')) || {
+    pinMountain: false,
+    pinRiver: false,
+    faqOpened: false,
+    objectChecked: false
+  };
+
+  updateStatus();
+
+  // 1. マップのピンクリック
+  function selectPin(type) {
+    const display = document.getElementById('pin-display');
+    if (type === 'mountain') {
+      progress.pinMountain = true;
+      display.innerHTML = "<strong>【ポイント1：霧ヶ峰・無人観測塔】</strong> 周囲3kmに民家なし。通信ログの最初の2桁は <strong>「48」</strong> と記録されている。";
+    } else if (type === 'river') {
+      progress.pinRiver = true;
+      display.innerHTML = "<strong>【ポイント2：沢渡川・旧水門跡】</strong> 現在は廃墟。石碑の裏に『最後の1桁は <strong>9</strong>』と刻まれている。";
+    }
+    saveProgress();
+  }
+
+  // 2. よくある質問（条件分岐付き）
+  function checkFaqHint(detailsEl) {
+    if (detailsEl.open) {
+      const textEl = document.getElementById('faq-secret-text');
+      if (progress.pinMountain && progress.pinRiver) {
+        progress.faqOpened = true;
+        textEl.innerHTML = "<strong>【特別開示】</strong> 両拠点の調査完了を確認しました。残る3桁目の数字は、下の公開資料ビューアにある『資料B』の観測員IDの末尾に隠されています。";
+        saveProgress();
+      }
+    }
+  }
+
+  // 3. objectタグの切り替え
+  function changeObject(url) {
+    document.getElementById('doc-viewer').setAttribute('data', url);
+    if (url.includes('secret')) {
+      progress.objectChecked = true;
+      saveProgress();
+    }
+  }
+
+  // 4. スクロール検知ギミック
+  window.addEventListener('scroll', () => {
+    const scrollBottom = window.innerHeight + window.scrollY;
+    const docHeight = document.documentElement.offsetHeight;
+    const deepArea = document.getElementById('deep-area');
+
+    // ページ下部（残り100px以内）までスクロールしたら演出発動
+    if (scrollBottom >= docHeight - 100) {
+      document.body.classList.add('deep-mode');
+      deepArea.classList.add('revealed');
+    } else {
+      document.body.classList.remove('deep-mode');
+    }
+  });
+
+  // 5. 最終解答チェック（48 + 3 + 9 = 4839）
+  function checkFinalAnswer() {
+    const val = document.getElementById('final-code').value.trim();
+    const res = document.getElementById('final-result');
+    if (val === "4839") {
+      res.innerHTML = "<span style='color:#4ade80; font-weight:bold;'>認証成功！すべての謎を解き明かしました。（クリア！）</span>";
+    } else {
+      res.innerHTML = "<span style='color:#f87171;'>コードが一致しません。マップ・FAQ・公開資料のヒントを見直してください。</span>";
+    }
+  }
+
+  function saveProgress() {
+    localStorage.setItem('akatsukiMystery', JSON.stringify(progress));
+    updateStatus();
+  }
+
+  function updateStatus() {
+    let count = 0;
+    if (progress.pinMountain && progress.pinRiver) count++;
+    if (progress.faqOpened) count++;
+    if (progress.objectChecked) count++;
+    document.getElementById('clue-status').textContent = `手がかり: ${count} / 3 発見`;
+  }
+</script>
+</body>
+</html>
+
+
