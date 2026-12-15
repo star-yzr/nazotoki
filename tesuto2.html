@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<style>
+  body { font-family: sans-serif; padding: 15px; margin: 0; color: #222; }
+  .tag { background: #1b365d; color: #fff; padding: 2px 8px; font-size: 12px; }
+  .secret-box { background: #fff3cd; border: 1px solid #ffeeba; padding: 12px; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+  <div id="normal-view">
+    <span class="tag">公開資料 A</span>
+    <h3>2026年度 定例環境調査レポート</h3>
+    <p>霧ヶ峰および沢渡川流域における異常値は観測されませんでした。次回の定期点検は来月を予定しています。</p>
+  </div>
+
+  <div id="secret-view" class="secret-box" style="display:none;">
+    <span class="tag" style="background:#d9534f;">非公開メモ B</span>
+    <h3>観測員引き継ぎメモ</h3>
+    <p>担当観測員ID：<strong>AK-703</strong></p>
+    <p>※ゲート解除コードの<strong>3桁目</strong>には、上記IDの末尾の数字を使用すること。</p>
+  </div>
+
+  <script>
+    function checkHash() {
+      if (window.location.hash === '#secret') {
+        document.getElementById('normal-view').style.display = 'none';
+        document.getElementById('secret-view').style.display = 'block';
+      } else {
+        document.getElementById('normal-view').style.display = 'block';
+        document.getElementById('secret-view').style.display = 'none';
+      }
+    }
+    window.addEventListener('hashchange', checkHash);
+    checkHash();
+  </script>
+
+</body>
+</html>
